@@ -17,6 +17,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Changes waiting for the next release are in [`changelog.d/`](https://github.com/glowfin-dev/Glowfin/tree/main/changelog.d/).
 
+## [0.3.2]
+
+### Added
+
+- OCaml files (`.ml` and `.mli`) are indexed, with their functions, types, modules and calls. ([#70](https://github.com/glowfin-dev/Glowfin/issues/70))
+
+### Fixed
+
+- `glowfin drift --no-llm` avoids importing model and indexing dependencies when checking a local project. ([#26](https://github.com/glowfin-dev/Glowfin/issues/26))
+- `glowfin drift --ci` now fails when git refuses to read a repository because another user owns
+  it, instead of passing without checking its history. The report shows the command that fixes it. ([#124](https://github.com/glowfin-dev/Glowfin/issues/124))
+- Links to cited lines now open the right page for repositories on Codeberg and on Gitea and
+  Forgejo hosts, instead of a page that doesn't exist. ([#131](https://github.com/glowfin-dev/Glowfin/issues/131))
+
+### Security
+
+- The GitHub Actions no longer import Python files from the repository they check. Before, a file such as
+  `json.py` in its root ran inside the Action, with the job's token and LLM key.
+- Files that `.gitignore` hides are no longer indexed or checked when git refuses to read a repository, for
+  example a folder mounted in Docker that another user owns. Before, Glowfin read every file there, so local
+  secrets in ignored files could end up in the index. If that applies to you, run `glowfin index --full` on
+  the repository to clear them.
+- `glowfin issue`, the web app and the MCP tool `locate_issue` send a GitHub token only to github.com and to
+  the GitHub Enterprise server you name in `GH_HOST`. Before, a link to another site that looked like a
+  GitHub issue could get the token in `GITHUB_TOKEN` or `GH_TOKEN` (without the GitHub CLI) or in
+  `GH_ENTERPRISE_TOKEN` (with it). If you opened such a link, replace the token. For an Enterprise server
+  without the GitHub CLI, now set `GH_HOST` and `GH_ENTERPRISE_TOKEN`.
+- `glowfin drift` no longer reads documentation that is a symbolic link to a file outside the repository, or
+  to one git ignores, and `--fix` no longer changes such a file.
+- A repository's own `.glowfin.toml` or `.env` can no longer send your API key and code to a server
+  you didn't choose. Glowfin stops with an explanation when these files set `base_url` or
+  `OLLAMA_BASE_URL`, until you allow the address with
+  `glowfin config set allowed_endpoints <url>`. Addresses on your own computer still work without
+  it. If your project shares a server this way, each person allows it once; in CI, set
+  `GLOWFIN_LLM_BASE_URL` or the action's `llm-base-url` input.
+
 ## [0.3.1]
 
 ### Added
@@ -558,7 +594,8 @@ still read when the new names are absent.
   Observatory web UI (streaming chat, grounding ring, drift report).
 - CI/CD workflows, multi-stage Docker build, documentation, and an evaluation harness.
 
-[Unreleased]: https://github.com/glowfin-dev/Glowfin/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/glowfin-dev/Glowfin/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/glowfin-dev/Glowfin/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/glowfin-dev/Glowfin/compare/v0.3.1rc1...v0.3.1
 [0.3.1rc1]: https://github.com/glowfin-dev/Glowfin/compare/v0.3.0...v0.3.1rc1
 [0.3.0]: https://github.com/glowfin-dev/Glowfin/compare/v0.2.1...v0.3.0
